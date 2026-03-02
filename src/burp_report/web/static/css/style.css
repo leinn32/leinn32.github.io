@@ -1,0 +1,52 @@
+/* Dashboard custom styles */
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.cursor-pointer:hover {
+    background: var(--bs-tertiary-bg) !important;
+}
+
+/* Finding content from Burp (HTML) */
+.finding-content {
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.finding-content ul {
+    padding-left: 1.2rem;
+}
+
+.finding-content code {
+    background: var(--bs-tertiary-bg);
+    padding: 2px 5px;
+    border-radius: 3px;
+    font-size: 0.85em;
+}
+
+/* Cards */
+.card {
+    transition: border-color 0.2s;
+}
+
+.card:hover {
+    border-color: var(--bs-primary) !important;
+}
+
+/* Badge sizing */
+.badge {
+    font-weight: 500;
+}
+
+/* Pre blocks for request/response */
+pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+/* Stats cards */
+.card h3 {
+    font-size: 2rem;
+    font-weight: 700;
+}

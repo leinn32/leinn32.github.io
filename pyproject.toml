@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "burp-report"
+version = "0.1.0"
+description = "Burp Suite XML report generator and interactive dashboard"
+requires-python = ">=3.11"
+dependencies = [
+    "typer>=0.9",
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.27",
+    "sqlalchemy>=2.0",
+    "jinja2>=3.1",
+    "weasyprint>=62",
+    "lxml>=5.0",
+    "defusedxml>=0.7",
+    "matplotlib>=3.8",
+    "pygments>=2.17",
+    "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=4.0",
+    "httpx>=0.27",
+]
+
+[project.scripts]
+burp-report = "burp_report.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

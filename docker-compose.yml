@@ -1,0 +1,12 @@
+services:
+  burp-report:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - BURP_REPORT_DATA_DIR=/app/data
+      - BURP_REPORT_SECRET_KEY=change-me-in-production
+      - BURP_REPORT_ADMIN_PASSWORD=admin
+    restart: unless-stopped

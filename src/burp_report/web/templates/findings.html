@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }} — Findings{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">Projects</a></li>
+        <li class="breadcrumb-item"><a href="/project/{{ project.id }}">{{ project.name }}</a></li>
+        <li class="breadcrumb-item active">Findings</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Findings <span class="badge bg-secondary">{{ findings | length }}</span></h2>
+    <a href="/project/{{ project.id }}/report/download" class="btn btn-success btn-sm">
+        <i class="bi bi-file-pdf"></i> Download Report
+    </a>
+</div>
+
+<!-- Filters -->
+<div class="card border-secondary mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            {% if token %}
+            <input type="hidden" name="token" value="{{ token }}">
+            {% endif %}
+            <div class="col-md-3">
+                <label class="form-label small">Severity</label>
+                <select name="severity" class="form-select form-select-sm">
+                    <option value="">All</option>
+                    {% for sev in ["High", "Medium", "Low", "Information"] %}
+                    <option value="{{ sev }}" {% if current_severity == sev %}selected{% endif %}>{{ sev }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">Host</label>
+                <select name="host" class="form-select form-select-sm">
+                    <option value="">All</option>
+                    {% for h in all_hosts %}
+                    <option value="{{ h }}" {% if current_host == h %}selected{% endif %}>{{ h }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small">Search</label>
+                <input type="text" name="search" class="form-control form-control-sm" value="{{ current_search }}" placeholder="Search finding names...">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary btn-sm w-100">Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Findings table -->
+{% if findings %}
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th style="width: 100px">Severity</th>
+                <th>Finding</th>
+                <th>Host</th>
+                <th>Path</th>
+                <th>Confidence</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for f in findings %}
+            <tr class="cursor-pointer" onclick="window.location='/project/{{ project.id }}/finding/{{ f.id }}{% if token %}?token={{ token }}{% endif %}'">
+                <td>
+                    <span class="badge bg-{{ f.severity_color }}{% if f.severity == 'Medium' %} text-dark{% endif %}{% if f.severity == 'Low' %} text-dark{% endif %}">
+                        {{ f.severity }}
+                    </span>
+                </td>
+                <td>
+                    <a href="/project/{{ project.id }}/finding/{{ f.id }}{% if token %}?token={{ token }}{% endif %}" class="text-decoration-none">
+                        {{ f.name }}
+                    </a>
+                    {% if f.cwe %}
+                    <small class="text-muted ms-1">CWE-{{ f.cwe }}</small>
+                    {% endif %}
+                </td>
+                <td class="text-muted small">{{ f.host }}</td>
+                <td class="text-muted small">{{ f.path[:60] }}{% if f.path|length > 60 %}...{% endif %}</td>
+                <td>
+                    <small class="text-muted">{{ f.confidence }}</small>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="text-center py-5 text-muted">
+    <i class="bi bi-search display-4"></i>
+    <p class="mt-2">No findings match your filters.</p>
+</div>
+{% endif %}
+{% endblock %}

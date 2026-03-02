@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Penetration Test Report - {{ project.name }}</title>
+    <style>
+        {% include "report.css" %}
+    </style>
+</head>
+<body>
+
+    <!-- Cover Page -->
+    <div class="cover-page">
+        <h1>Penetration Test Report</h1>
+        <div class="subtitle">{{ project.name }}</div>
+        <div class="meta">
+            {% if project.client_name %}
+            <p><strong>Client:</strong> {{ project.client_name }}</p>
+            {% endif %}
+            {% if project.start_date %}
+            <p><strong>Assessment Period:</strong> {{ project.start_date }} — {{ project.end_date or "Ongoing" }}</p>
+            {% endif %}
+            <p><strong>Report Date:</strong> {{ now().strftime('%B %d, %Y') if now is defined else "N/A" }}</p>
+            <p><strong>Total Findings:</strong> {{ stats.total }}</p>
+        </div>
+        <div class="confidential">Confidential</div>
+    </div>
+
+    <!-- Executive Summary -->
+    <div class="exec-summary">
+        <h2>Executive Summary</h2>
+
+        <p>
+            This report presents the findings from the penetration testing engagement
+            for <strong>{{ project.client_name or project.name }}</strong>.
+            A total of <strong>{{ stats.total }}</strong> findings were identified
+            across <strong>{{ stats.unique_hosts }}</strong> target host(s).
+        </p>
+
+        {% if stats.high_count > 0 %}
+        <p>
+            <strong>{{ stats.high_count }}</strong> high-severity finding(s) were discovered
+            that require immediate attention. These issues pose significant risk to the
+            confidentiality, integrity, or availability of the tested systems.
+        </p>
+        {% endif %}
+
+        {% if stats.medium_count > 0 %}
+        <p>
+            <strong>{{ stats.medium_count }}</strong> medium-severity finding(s) were identified
+            that should be addressed in the near term as part of a remediation plan.
+        </p>
+        {% endif %}
+
+        <h3>Findings by Severity</h3>
+        <table class="stats-table">
+            <thead>
+                <tr>
+                    <th>Severity</th>
+                    <th>Count</th>
+                    <th>Percentage</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sev in ["High", "Medium", "Low", "Information"] %}
+                {% set count = stats.severity_counts.get(sev, 0) %}
+                {% if count > 0 or sev != "Information" %}
+                <tr>
+                    <td><span class="severity-badge severity-{{ sev|lower }}">{{ sev }}</span></td>
+                    <td>{{ count }}</td>
+                    <td>{{ "%.0f"|format(count / stats.total * 100) if stats.total > 0 else 0 }}%</td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+                <tr>
+                    <td><strong>Total</strong></td>
+                    <td><strong>{{ stats.total }}</strong></td>
+                    <td><strong>100%</strong></td>
+                </tr>
+            </tbody>
+        </table>
+
+        {% if chart_image %}
+        <div class="chart-container">
+            <img src="data:image/png;base64,{{ chart_image }}" alt="Severity distribution chart">
+        </div>
+        {% endif %}
+
+        {% if stats.host_counts %}
+        <h3>Affected Hosts</h3>
+        <table class="stats-table">
+            <thead>
+                <tr>
+                    <th>Host</th>
+                    <th>Findings</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for host, count in stats.host_counts.items() %}
+                <tr>
+                    <td>{{ host }}</td>
+                    <td>{{ count }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    </div>
+
+    <!-- Findings Summary Table -->
+    <h2>Findings Summary</h2>
+    <table class="findings-summary-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Severity</th>
+                <th>Finding</th>
+                <th>Host</th>
+                <th>Confidence</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for finding in findings %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td><span class="severity-badge severity-{{ finding.severity|lower }}">{{ finding.severity }}</span></td>
+                <td>{{ finding.name }}</td>
+                <td>{{ finding.host }}{{ finding.path }}</td>
+                <td>{{ finding.confidence }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Detailed Findings -->
+    <h2>Detailed Findings</h2>
+
+    {% for finding in findings %}
+    <div class="finding">
+        <div class="finding-header">
+            <span class="severity-badge severity-{{ finding.severity|lower }}">{{ finding.severity }}</span>
+            <h3 class="finding-title">{{ loop.index }}. {{ finding.name }}</h3>
+        </div>
+
+        <div class="finding-meta">
+            <span><strong>Host:</strong> {{ finding.host }}</span>
+            <span><strong>Path:</strong> {{ finding.path }}</span>
+            {% if finding.confidence %}
+            <span><strong>Confidence:</strong> {{ finding.confidence }}</span>
+            {% endif %}
+            {% if finding.cwe %}
+            <span><strong>CWE:</strong> CWE-{{ finding.cwe }}</span>
+            {% endif %}
+        </div>
+
+        {% if finding.location %}
+        <div class="finding-section">
+            <h4>Location</h4>
+            <div class="content">{{ finding.location }}</div>
+        </div>
+        {% endif %}
+
+        {% if finding.issue_background %}
+        <div class="finding-section">
+            <h4>Description</h4>
+            <div class="content">{{ finding.issue_background }}</div>
+        </div>
+        {% endif %}
+
+        {% if finding.issue_detail %}
+        <div class="finding-section">
+            <h4>Issue Detail</h4>
+            <div class="content">{{ finding.issue_detail }}</div>
+        </div>
+        {% endif %}
+
+        {% if finding.remediation_background %}
+        <div class="finding-section">
+            <h4>Remediation</h4>
+            <div class="content">{{ finding.remediation_background }}</div>
+        </div>
+        {% endif %}
+
+        {% if finding.remediation_detail %}
+        <div class="finding-section">
+            <h4>Remediation Detail</h4>
+            <div class="content">{{ finding.remediation_detail }}</div>
+        </div>
+        {% endif %}
+
+        {% if finding.references %}
+        <div class="finding-section">
+            <h4>References</h4>
+            <div class="content">{{ finding.references }}</div>
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+
+    <!-- Appendix: Request/Response Data -->
+    {% if include_rr %}
+    <div class="appendix">
+        <h2>Appendix: HTTP Request/Response Data</h2>
+
+        {% for finding in findings %}
+        {% if finding.request_responses %}
+        <h3>{{ loop.index }}. {{ finding.name }} — {{ finding.host }}{{ finding.path }}</h3>
+
+        {% for rr in finding.request_responses %}
+        <div class="rr-block">
+            {% if rr.request %}
+            <h5>Request{% if rr.request_method %} ({{ rr.request_method }}){% endif %}</h5>
+            <pre>{{ rr.request[:5000] }}</pre>
+            {% endif %}
+
+            {% if rr.response %}
+            <h5>Response</h5>
+            <pre>{{ rr.response[:5000] }}</pre>
+            {% endif %}
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endfor %}
+    </div>
+    {% endif %}
+
+</body>
+</html>
