@@ -1,0 +1,16 @@
+__pycache__
+*.pyc
+.venv
+venv
+.git
+.gitignore
+*.db
+*.sqlite
+data/*.pdf
+data/*.db
+.pytest_cache
+.coverage
+htmlcov
+*.egg-info
+dist
+build

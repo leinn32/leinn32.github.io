@@ -1,0 +1,139 @@
+<?xml version="1.0"?>
+<!DOCTYPE issues [
+  <!ELEMENT issues (issue*)>
+  <!ATTLIST issues burpVersion CDATA "">
+  <!ATTLIST issues exportTime CDATA "">
+  <!ELEMENT issue (serialNumber, type, name, host, path, location, severity, confidence,
+                   issueBackground?, remediationBackground?, references?,
+                   vulnerabilityClassifications?, issueDetail?, remediationDetail?,
+                   requestresponse*)>
+  <!ELEMENT serialNumber (#PCDATA)>
+  <!ELEMENT type (#PCDATA)>
+  <!ELEMENT name (#PCDATA)>
+  <!ELEMENT host (#PCDATA)>
+  <!ATTLIST host ip CDATA "">
+  <!ELEMENT path (#PCDATA)>
+  <!ELEMENT location (#PCDATA)>
+  <!ELEMENT severity (#PCDATA)>
+  <!ELEMENT confidence (#PCDATA)>
+  <!ELEMENT issueBackground (#PCDATA)>
+  <!ELEMENT remediationBackground (#PCDATA)>
+  <!ELEMENT issueDetail (#PCDATA)>
+  <!ELEMENT remediationDetail (#PCDATA)>
+  <!ELEMENT references (#PCDATA)>
+  <!ELEMENT vulnerabilityClassifications (#PCDATA)>
+  <!ELEMENT requestresponse (request?, response?, responseRedirected?)>
+  <!ELEMENT request (#PCDATA)>
+  <!ATTLIST request method CDATA "">
+  <!ATTLIST request base64 (true|false) "false">
+  <!ELEMENT response (#PCDATA)>
+  <!ATTLIST response base64 (true|false) "false">
+  <!ELEMENT responseRedirected (#PCDATA)>
+]>
+<issues burpVersion="2024.10.1" exportTime="Sat Mar 01 10:00:00 UTC 2026">
+  <issue>
+    <serialNumber>1001</serialNumber>
+    <type>2097920</type>
+    <name>SQL injection</name>
+    <host ip="192.168.1.10">https://app.example.com</host>
+    <path><![CDATA[/api/login]]></path>
+    <location><![CDATA[/api/login [username parameter]]]></location>
+    <severity>High</severity>
+    <confidence>Certain</confidence>
+    <issueBackground><![CDATA[<p>SQL injection vulnerabilities arise when user-controllable data is incorporated into database SQL queries in an unsafe manner.</p>]]></issueBackground>
+    <remediationBackground><![CDATA[<p>The most effective way to prevent SQL injection attacks is to use parameterized queries (also known as prepared statements).</p>]]></remediationBackground>
+    <issueDetail><![CDATA[<p>The <b>username</b> parameter appears to be vulnerable to SQL injection attacks. The payload <code>' OR 1=1--</code> was submitted and the application returned different results.</p>]]></issueDetail>
+    <remediationDetail><![CDATA[<p>Use parameterized queries for the login endpoint.</p>]]></remediationDetail>
+    <references><![CDATA[<ul><li><a href="https://owasp.org/www-community/attacks/SQL_Injection">OWASP: SQL Injection</a></li></ul>]]></references>
+    <vulnerabilityClassifications><![CDATA[<ul><li><a href="https://cwe.mitre.org/data/definitions/89.html">CWE-89: SQL Injection</a></li></ul>]]></vulnerabilityClassifications>
+    <requestresponse>
+      <request method="POST" base64="true"><![CDATA[UE9TVCAvYXBpL2xvZ2luIEhUVFAvMS4xDQpIb3N0OiBhcHAuZXhhbXBsZS5jb20NCkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24veC13d3ctZm9ybS11cmxlbmNvZGVkDQoNCnVzZXJuYW1lPScgT1IgMT0xLS0mcGFzc3dvcmQ9dGVzdA==]]></request>
+      <response base64="true"><![CDATA[SFRUUC8xLjEgMjAwIE9LDQpDb250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb24NCg0KeyJzdGF0dXMiOiAic3VjY2VzcyIsICJ0b2tlbiI6ICJleUpoYkdjaU9pSklVekkxTmlKOS4uLiJ9]]></response>
+      <responseRedirected>false</responseRedirected>
+    </requestresponse>
+  </issue>
+  <issue>
+    <serialNumber>1002</serialNumber>
+    <type>5244416</type>
+    <name>Cross-site scripting (reflected)</name>
+    <host ip="192.168.1.10">https://app.example.com</host>
+    <path><![CDATA[/search]]></path>
+    <location><![CDATA[/search [q parameter]]]></location>
+    <severity>High</severity>
+    <confidence>Certain</confidence>
+    <issueBackground><![CDATA[<p>Reflected cross-site scripting vulnerabilities arise when data is copied from a request and echoed into the application's immediate response in an unsafe way.</p>]]></issueBackground>
+    <remediationBackground><![CDATA[<p>Input should be validated as strictly as possible. Output encoding should be applied to user-controllable data.</p>]]></remediationBackground>
+    <issueDetail><![CDATA[<p>The value of the <b>q</b> parameter is copied into the HTML page without sanitization.</p>]]></issueDetail>
+    <vulnerabilityClassifications><![CDATA[<ul><li><a href="https://cwe.mitre.org/data/definitions/79.html">CWE-79: Cross-site Scripting</a></li></ul>]]></vulnerabilityClassifications>
+    <requestresponse>
+      <request method="GET" base64="false"><![CDATA[GET /search?q=<script>alert(1)</script> HTTP/1.1
+Host: app.example.com]]></request>
+      <response base64="false"><![CDATA[HTTP/1.1 200 OK
+Content-Type: text/html
+
+<html><body>Results for: <script>alert(1)</script></body></html>]]></response>
+      <responseRedirected>false</responseRedirected>
+    </requestresponse>
+  </issue>
+  <issue>
+    <serialNumber>1003</serialNumber>
+    <type>5245952</type>
+    <name>Cross-site request forgery</name>
+    <host ip="192.168.1.10">https://app.example.com</host>
+    <path><![CDATA[/api/settings]]></path>
+    <location><![CDATA[/api/settings]]></location>
+    <severity>Medium</severity>
+    <confidence>Firm</confidence>
+    <issueBackground><![CDATA[<p>The application does not implement anti-CSRF tokens for state-changing operations.</p>]]></issueBackground>
+    <remediationBackground><![CDATA[<p>Implement anti-CSRF tokens for all state-changing requests.</p>]]></remediationBackground>
+    <vulnerabilityClassifications><![CDATA[<ul><li><a href="https://cwe.mitre.org/data/definitions/352.html">CWE-352: Cross-Site Request Forgery</a></li></ul>]]></vulnerabilityClassifications>
+  </issue>
+  <issue>
+    <serialNumber>1004</serialNumber>
+    <type>16777472</type>
+    <name>Cookie without HttpOnly flag</name>
+    <host ip="192.168.1.10">https://app.example.com</host>
+    <path><![CDATA[/]]></path>
+    <location><![CDATA[/ [session cookie]]]></location>
+    <severity>Low</severity>
+    <confidence>Certain</confidence>
+    <issueBackground><![CDATA[<p>A cookie has been set without the HttpOnly flag, which means that JavaScript code can access the cookie.</p>]]></issueBackground>
+    <remediationBackground><![CDATA[<p>Set the HttpOnly flag on all session cookies.</p>]]></remediationBackground>
+    <vulnerabilityClassifications><![CDATA[<ul><li><a href="https://cwe.mitre.org/data/definitions/1004.html">CWE-1004: Sensitive Cookie Without HttpOnly Flag</a></li></ul>]]></vulnerabilityClassifications>
+  </issue>
+  <issue>
+    <serialNumber>1005</serialNumber>
+    <type>6291712</type>
+    <name>TLS certificate</name>
+    <host ip="192.168.1.10">https://app.example.com</host>
+    <path><![CDATA[/]]></path>
+    <location><![CDATA[/]]></location>
+    <severity>Information</severity>
+    <confidence>Certain</confidence>
+    <issueBackground><![CDATA[<p>The server presented a valid TLS certificate.</p>]]></issueBackground>
+  </issue>
+  <issue>
+    <serialNumber>1006</serialNumber>
+    <type>1049088</type>
+    <name>Insecure direct object reference</name>
+    <host ip="10.0.0.5">https://api.example.com</host>
+    <path><![CDATA[/api/users/123/documents]]></path>
+    <location><![CDATA[/api/users/123/documents [id parameter]]]></location>
+    <severity>High</severity>
+    <confidence>Firm</confidence>
+    <issueBackground><![CDATA[<p>The application exposes direct references to internal objects, allowing unauthorized access to other users' data.</p>]]></issueBackground>
+    <remediationBackground><![CDATA[<p>Implement proper authorization checks for all object references.</p>]]></remediationBackground>
+    <issueDetail><![CDATA[<p>By changing the user ID in the URL from 123 to 124, it was possible to access another user's documents.</p>]]></issueDetail>
+    <vulnerabilityClassifications><![CDATA[<ul><li><a href="https://cwe.mitre.org/data/definitions/639.html">CWE-639: Authorization Bypass Through User-Controlled Key</a></li></ul>]]></vulnerabilityClassifications>
+    <requestresponse>
+      <request method="GET" base64="false"><![CDATA[GET /api/users/124/documents HTTP/1.1
+Host: api.example.com
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...]]></request>
+      <response base64="false"><![CDATA[HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"documents": [{"id": 1, "name": "confidential.pdf"}]}]]></response>
+      <responseRedirected>false</responseRedirected>
+    </requestresponse>
+  </issue>
+</issues>
